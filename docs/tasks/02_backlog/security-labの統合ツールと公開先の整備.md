@@ -6,6 +6,10 @@
 
 一般公開に伴うセキュリティ要件を避け、非公開のままプロジェクトを完了扱いにすることは、公開サービスを守る技術力を第三者に示すという目的に対する重大な失敗とする。
 
+## 全体の作業順における位置
+
+**1. 正式preflightとmain統合の手順を確立する。** GitHub ActionsでTerraform、アプリ、ブラウザの検査を行い、対象SHAに対応する結果を確認してGitHub PRを統合する。実環境の準備計画は並行して確認できる。main到達済みの固定SHAを確定した後、イメージの登録とAWSへの配備に進む。[全体の作業順](資料管理アプリのリモート統合と公開.md)
+
 ## 目的
 
 security-labの課題ブランチを検査してリモートmainへ統合し、main到達済みの固定SHAを指定して公開できる環境を用意する。現在はローカルmainに初期実装があり、Gitリモートは [kurosawa-kuro/security-lab](https://github.com/kurosawa-kuro/security-lab)。Publish直後のリモートmainは `596c78a98d1b1063a75f15e2f93f0daa3b7d43f0` で、初期実装 `2a435c4` を含むことを確認済み。公開先はAWSを想定する。AWS接続に使うローカル設定の参照先はowner指定の `~/.ssh/secrets.env`。AWS構成のIaCはowner指定のTerraformを使用する。採用する統合ツールとAWS上の具体的な配備構成は未確定。

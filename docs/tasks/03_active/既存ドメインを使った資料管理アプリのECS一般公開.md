@@ -1,5 +1,9 @@
 # 既存ドメインを使った資料管理アプリのECS一般公開
 
+## 全体の作業順における位置
+
+**2〜4. AWSにHTTP配備し、owner確認後にHTTPS一般公開する。** 配備に使う版は正式preflightを通過してmainに到達した固定SHA。全体の工程2が本書の第1段階、工程3が第2段階、工程4が第3段階に対応する。[全体の作業順](../02_backlog/資料管理アプリのリモート統合と公開.md)
+
 ## Goal
 
 TerraformでAWS ECSにHTTP版を配備し、ownerがブラウザで動作確認する。ownerから動作確認OKを受けた後に、独自ドメインとHTTPSを設定して一般公開する。第三者が公開URL・稼働版・検証結果を確認できることを完了条件とする。非公開の動作確認で終了すると、公開サービスを守る技術力を示すという学習目的に対して重大な失敗となる。
@@ -60,7 +64,7 @@ Terraformの構成、対応バージョン、stateの保管先とアクセス権
 
 | 段階 | 状態と残件 |
 | --- | --- |
-| 1. HTTP版の構成と検査 | ECS Fargate、EFS上のPostgreSQL、非公開S3を選択。HTTPはSession Managerから接続する。TerraformのECR準備planで追加3件・変更0件・削除0件。ローカルのAPI統合テスト5件とPlaywright 1件が成功。本体の参考planは追加22件・変更0件・削除0件。仮のイメージdigestを使った構成確認のため、適用時には実digestと統合済みSHAで再作成する。ECR適用、固定SHAのイメージ登録、本体planと適用、ECS起動と実環境受入が残る。 |
+| 1. HTTP版の構成と検査 | ECS Fargate、EFS上のPostgreSQL、非公開S3を選択。HTTPはSession Managerから接続する。TerraformのECR準備planで追加3件・変更0件・削除0件。ローカルのAPI統合テスト5件とPlaywright 1件が成功。本体の参考planは追加22件・変更0件・削除0件。仮のイメージdigestを使った構成確認のため、適用時には実digestと統合済みSHAで再作成する。ownerが承認したplanでECRリポジトリ3件を作成済み。確認用のSSM SecureString 4件も確認済み。固定SHAのイメージ登録、本体planと適用、ECS起動と実環境受入が残る。 |
 | 2. ownerの確認 | HTTP版の稼働後に実施。 |
 | 3. HTTPS一般公開 | ownerの確認OKの後に開始。 |
 
