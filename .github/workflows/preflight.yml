@@ -29,6 +29,8 @@ jobs:
           terraform validate
           terraform -chdir=registry init -backend=false -input=false
           terraform -chdir=registry validate
+          terraform -chdir=https-dns init -backend=false -input=false
+          terraform -chdir=https-dns validate
       - name: Create isolated Compose settings
         shell: bash
         run: |
