@@ -1,3 +1,4 @@
+import json
 import os
 import time
 from pathlib import Path
@@ -7,6 +8,27 @@ from botocore.exceptions import BotoCoreError, ClientError
 from psycopg import sql
 
 from store import BUCKET, connect, digest, storage
+
+
+def seed_users(db):
+    if os.getenv("S3_BUCKET"):
+        users = json.loads(os.environ["PREVIEW_USERS"])
+        roles = {"Viewer", "Editor", "Admin"}
+        if (not users or any(u["tenant"] not in {"A", "B"} or u["role"] not in roles
+                             or len(u["password"]) < 24 for u in users)
+                or len({u["password"] for u in users}) != len(users)):
+            raise ValueError("Invalid preview user configuration")
+        records = [(u["tenant"], u["username"], u["password"], u["role"]) for u in users]
+    else:
+        records = [(tenant, f"{tenant.lower()}-{role.lower()}", os.environ["LAB_PASSWORD"], role)
+                   for tenant in ("A", "B") for role in ("Viewer", "Editor", "Admin")]
+    for tenant, username, password, role in records:
+        db.execute("INSERT INTO users (tenant_id, username, password_hash, role) VALUES (%s,%s,%s,%s)",
+                   (tenant, username, PasswordHasher().hash(password), role))
+    if not os.getenv("S3_BUCKET"):
+        for tenant in ("A", "B"):
+            db.execute("INSERT INTO invites VALUES (%s,%s)",
+                       (digest(os.environ[f"LAB_INVITE_{tenant}"]), tenant))
 
 
 with connect("postgres") as db:
@@ -21,18 +43,14 @@ with connect("postgres") as db:
                       (migration.name,)).fetchone():
             db.execute(migration.read_text(encoding="utf-8"))
     if db.execute("INSERT INTO tenants VALUES ('A'), ('B') ON CONFLICT DO NOTHING RETURNING id").fetchall():
-        for tenant in ("A", "B"):
-            for role in ("Viewer", "Editor", "Admin"):
-                db.execute("INSERT INTO users (tenant_id, username, password_hash, role) VALUES (%s,%s,%s,%s)",
-                           (tenant, f"{tenant.lower()}-{role.lower()}",
-                            PasswordHasher().hash(os.environ["LAB_PASSWORD"]), role))
-            db.execute("INSERT INTO invites VALUES (%s,%s)",
-                       (digest(os.environ[f"LAB_INVITE_{tenant}"]), tenant))
+        seed_users(db)
 
 client = storage()
 for attempt in range(20):
     try:
-        if not any(b["Name"] == BUCKET for b in client.list_buckets()["Buckets"]):
+        if os.getenv("S3_BUCKET"):
+            client.head_bucket(Bucket=BUCKET)
+        elif not any(b["Name"] == BUCKET for b in client.list_buckets()["Buckets"]):
             client.create_bucket(Bucket=BUCKET)
         break
     except (ClientError, BotoCoreError):

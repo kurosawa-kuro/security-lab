@@ -1,0 +1,58 @@
+name: Security Lab Preflight
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['task/**']
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Terraform checks
+        working-directory: infra/ecs-preview
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+          terraform -chdir=registry init -backend=false -input=false
+          terraform -chdir=registry validate
+      - name: Create isolated Compose settings
+        shell: bash
+        run: |
+          umask 077
+          file="$RUNNER_TEMP/security-lab.env"
+          for name in DB_OWNER_PASSWORD APP_DB_PASSWORD AUTH_DB_PASSWORD OBJECT_PASSWORD LAB_PASSWORD LAB_INVITE_A LAB_INVITE_B; do
+            value="$(openssl rand -hex 24)"
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$name" "$value" >> "$file"
+          done
+      - name: Docker Compose build and integration tests
+        working-directory: src
+        run: |
+          docker compose --env-file "$RUNNER_TEMP/security-lab.env" up -d --build
+          curl --fail --retry 20 --retry-all-errors --retry-delay 3 http://localhost:3300/api/health
+          docker compose --env-file "$RUNNER_TEMP/security-lab.env" run --rm --no-deps init python -m pytest -q -p no:cacheprovider
+      - name: Playwright
+        working-directory: src/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          set -a
+          . "$RUNNER_TEMP/security-lab.env"
+          set +a
+          npx playwright test
+      - name: Cloud web image build
+        run: docker build --build-arg API_INTERNAL_ORIGIN=http://127.0.0.1:8000 src/web
