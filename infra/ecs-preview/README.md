@@ -1,6 +1,6 @@
 # ECSのHTTP動作確認環境
 
-初回は公開DNSや証明書の変更を行わず、ECSのFargateタスクをSession Managerのポート転送で利用する。ownerのブラウザでは http://localhost:3300 を開く。タスクのセキュリティグループに外部からの受信許可を設定しない。独自ドメインとHTTPSの設定はownerの動作確認OKを記録した後に進める。
+初回は公開DNSや証明書の変更を行わず、ECSのFargateタスクをSession Managerのポート転送で利用する。ownerのブラウザでは http://localhost:3317 を開く。タスクのセキュリティグループに外部からの受信許可を設定しない。独自ドメインとHTTPSの設定はownerの動作確認OKを記録した後に進める。
 
 ## 配備順
 
@@ -14,11 +14,11 @@
 ```bash
 aws ssm start-session --region ap-northeast-1 \
   --target "ecs:<cluster-name>_<task-id>_<web-runtime-id>" \
-  --document-name AWS-StartPortForwardingSession \
-  --parameters '{"portNumber":["3000"],"localPortNumber":["3300"]}'
+  --document-name AWS-StartPortForwardingSessionToRemoteHost \
+  --parameters '{"host":["127.0.0.1"],"portNumber":["3000"],"localPortNumber":["3317"]}'
 ```
 
-ポート転送が接続中の状態で `curl --fail http://localhost:3300/api/health` を実行し、 `release` とmainの固定SHAを照合する。ownerの確認手順・結果は[ECS一般公開タスク](../../docs/tasks/03_active/既存ドメインを使った資料管理アプリのECS一般公開.md)に記録する。
+ローカル版と同時に開けるよう確認用のローカルポートは3317を使う。ポート転送が接続中の状態で `curl --fail http://localhost:3317/api/health` を実行し、 `release` とmainの固定SHAを照合する。ownerの確認手順・結果は[ECS一般公開タスク](../../docs/tasks/03_active/既存ドメインを使った資料管理アプリのECS一般公開.md)に記録する。
 
 ## 運用上の前提
 

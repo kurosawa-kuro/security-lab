@@ -79,6 +79,6 @@ FargateとEFSはAWS Pricing API、ドメイン更新はRoute 53 Domainsの価格
 
 ### レビュー記録
 
-my-apps-code-reviewの観点で、ECSの起動順、DBマイグレーション、永続化、アプリと起動用の権限分離、GitHub Actions、元タスクとの対応を照合した。PostgreSQLが同じEFS領域を複数のタスクから同時に開くと破損し得るため、DB起動時に共有領域の排他ロックを取得するよう修正した。Terraformの検証済み。EFS上での実動作は初回配備時に確認する。
+my-apps-code-reviewの観点で、ECSの起動順、DBマイグレーション、永続化、アプリと起動用の権限分離、GitHub Actions、元タスクとの対応を照合した。PostgreSQLが同じEFS領域を複数のタスクから同時に開くと破損し得るため、DB起動時に共有領域の排他ロックを取得するよう修正した。Terraformの検証済み。EFS上での実動作は初回配備時に確認する。既存ローカル版とのポート競合を避けるためHTTP確認用は3317とし、AWSのECS向け手順に合わせてSession Managerの転送先を指定する。
 
 security-labには専用の統合ツールや既存の番号付きphase文書がなかったため、本タスクの段階順を使い、GitHub Actionsに正式preflightを追加する。配備手順と記録項目は[ECSのHTTP動作確認環境](../../../infra/ecs-preview/README.md)にまとめた。
