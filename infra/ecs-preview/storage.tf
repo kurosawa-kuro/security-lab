@@ -17,16 +17,16 @@ resource "aws_efs_access_point" "postgres" {
   file_system_id = aws_efs_file_system.postgres.id
 
   posix_user {
-    uid = 999
-    gid = 999
+    uid = 70
+    gid = 70
   }
 
   root_directory {
     path = "/postgres"
 
     creation_info {
-      owner_uid   = 999
-      owner_gid   = 999
+      owner_uid   = 70
+      owner_gid   = 70
       permissions = "0700"
     }
   }

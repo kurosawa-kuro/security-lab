@@ -32,4 +32,4 @@ security-labの課題ブランチを検査してリモートmainへ統合し、m
 
 Route 53 Domainsで登録済みの `tk-k8s.com` と同名の公開ホストゾーンを確認した。レコードはNS・SOAのみ。アプリ用の候補は `security-lab.tk-k8s.com` とする。東京リージョンのECSにはdefaultクラスターがあり、登録コンテナインスタンス、実行中タスク、サービスはいずれも0件。稼働中のEC2、ELBv2ロードバランサー、一覧に表示されたACM証明書も0件だった。
 
-正式preflightをGitHub Actionsとして実装し、[PR #1](https://github.com/kurosawa-kuro/security-lab/pull/1)で検査する。ローカルではTerraformの構文とAPI・画面の受入を確認済み。HTTP配備の実績、ownerの確認結果、確認後のドメイン・HTTPS対応は[既存ドメインを使ったECS一般公開](../03_active/既存ドメインを使った資料管理アプリのECS一般公開.md)の第1〜3段階で追跡する。
+正式preflightをGitHub Actionsとして実装し、[検査回 51927124074](https://github.com/kurosawa-kuro/security-lab/actions/runs/51927124074)が成功した。[PR #1](https://github.com/kurosawa-kuro/security-lab/pull/1)から統合SHA `2a87ab824a62d07ed9222c176c2b951c425081e9` を確定した。HTTP配備の実績、ownerの確認結果、確認後のドメイン・HTTPS対応は[既存ドメインを使ったECS一般公開](../03_active/既存ドメインを使った資料管理アプリのECS一般公開.md)の第1〜3段階で追跡する。

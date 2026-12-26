@@ -91,13 +91,13 @@ resource "aws_ecs_task_definition" "preview" {
     {
       name       = "lifetime", image = var.images.postgres, essential = true
       entryPoint = ["/bin/sh", "-ec"], command = ["sleep 86400"]
-      user       = "999:999", logConfiguration = local.log_config
+      user       = "70:70", logConfiguration = local.log_config
     },
     {
       name        = "db", image = var.images.postgres, essential = true
       entryPoint  = ["/usr/bin/flock", "--nonblock", "--no-fork", "/var/lib/postgresql/data/ecs-postgres.lock", "/usr/local/bin/docker-entrypoint.sh"]
       command     = ["postgres"]
-      user        = "999:999", logConfiguration = local.log_config
+      user        = "70:70", logConfiguration = local.log_config
       environment = [{ name = "PGDATA", value = "/var/lib/postgresql/data/pgdata" }]
       secrets     = [{ name = "POSTGRES_PASSWORD", valueFrom = var.secret_parameter_arns.DB_OWNER_PASSWORD }]
       mountPoints = [{ sourceVolume = "postgres", containerPath = "/var/lib/postgresql/data" }]
