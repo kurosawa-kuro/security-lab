@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?required}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: lab-storage
+      MINIO_ROOT_PASSWORD: ${OBJECT_PASSWORD:?required}
+    volumes:
+      - objects:/data
+  init:
+    build: ./api
+    command: python bootstrap.py
+    environment:
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?required}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?required}
+      OBJECT_PASSWORD: ${OBJECT_PASSWORD:?required}
+      LAB_PASSWORD: ${LAB_PASSWORD:?required}
+      LAB_INVITE_A: ${LAB_INVITE_A:?required}
+      LAB_INVITE_B: ${LAB_INVITE_B:?required}
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
+  api:
+    build: ./api
+    environment:
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?required}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?required}
+      OBJECT_PASSWORD: ${OBJECT_PASSWORD:?required}
+      PUBLIC_ORIGIN: http://localhost:${LAB_PORT:-3300}
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:${LAB_PORT:-3300}:3000"
+    depends_on:
+      api:
+        condition: service_started
+volumes:
+  database:
+  objects:
