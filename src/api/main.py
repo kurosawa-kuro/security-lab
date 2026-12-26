@@ -125,7 +125,8 @@ def health():
     with connect("lab_app") as db:
         db.execute("SELECT 1")
     storage().head_bucket(Bucket=BUCKET)
-    return {"ok": True}
+    release = os.getenv("RELEASE_SHA")
+    return {"ok": True, "release": release} if release else {"ok": True}
 
 
 @app.get("/api/assets")

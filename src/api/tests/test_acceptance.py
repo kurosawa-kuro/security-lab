@@ -11,7 +11,7 @@ from PIL import Image
 
 from store import connect, digest
 
-ORIGIN = "http://localhost:3300"
+ORIGIN = os.getenv("LAB_TEST_ORIGIN", "http://localhost:3300")
 
 
 def client():
