@@ -88,3 +88,5 @@ my-apps-code-reviewの観点で、ECSの起動順、DBマイグレーション�
 security-labには専用の統合ツールや既存の番号付きphase文書がなかったため、本タスクの段階順を使い、GitHub Actionsに正式preflightを追加する。配備手順と記録項目は[ECSのHTTP動作確認環境](../../../infra/ecs-preview/README.md)にまとめた。
 
 ECRが報告した CVE-2026-151128 と CVE-2026-151129 を調べた。APIイメージには対象の Perl Module::Load が含まれず、PostgreSQLイメージには含まれていた。初回配備のDBイメージをAlpine版へ変更し、EFSの実行UID・GIDを対応させる。修正済みイメージの起動と再スキャンを確認してから、実digestで配備計画を作り直す。[Debianの勧告](https://security-tracker.debian.org/tracker/CVE-2026-151129)
+
+Alpine版の初回スキャンで `krb5-libs 1.22.4-r0` に CVE-2026-155441 が報告された。Dockerfileで修正版の `1.22.5-r0` 以上を要求し、DBの起動・排他ロック・ECR再スキャンを確認する。[Alpineの修正情報](https://osv.dev/vulnerability/ALPINE-CVE-2026-155441)
