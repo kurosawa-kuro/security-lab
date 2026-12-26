@@ -30,11 +30,11 @@ ownerはAWS上のHTTP版にログインし、企業AのEditorで画像を登録�
 
 | 記録項目 | 結果 |
 | --- | --- |
-| HTTP接続先・確認対象SHA | 未配備 |
-| ownerの確認日時・回答 | 未確認 |
+| HTTP接続先・確認対象SHA | Session Manager経由の http://localhost:3317 。SHAは `f110708545fbab4dc744232a6625d29e4f9d8cf6`。 |
+| ownerの確認日時・回答 | 2026-12-26、ownerからブラウザ確認OK。 |
 | 指摘事項・修正後の再確認結果 | 未記入 |
 
-- [ ] ownerから対象版の動作確認OKを受け、上表に記録する。
+- [x] ownerから対象版の動作確認OKを受け、上表に記録する。
 
 **ここでownerの回答を待つ。** 自動テストの成功やmainへの自動統合だけでは第3段階に進まない。指摘があればHTTP版を修正・再配備し、更新したSHAでownerの再確認を受ける。
 
@@ -64,9 +64,9 @@ Terraformの構成、対応バージョン、stateの保管先とアクセス権
 
 | 段階 | 状態と残件 |
 | --- | --- |
-| 1. HTTP版の構成と検査 | ECS Fargate、EFS上のPostgreSQL、非公開S3を選択。HTTPはSession Managerから接続する。TerraformのECR準備planで追加3件・変更0件・削除0件。ローカルのAPI統合テスト5件とPlaywright 1件が成功。本体の参考planは追加22件・変更0件・削除0件。仮のイメージdigestを使った構成確認のため、適用時には実digestと統合済みSHAで再作成する。ownerが承認したplanでECRリポジトリ3件を作成済み。確認用のSSM SecureString 4件も確認済み。mainの固定SHA `2a87ab824a62d07ed9222c176c2b951c425081e9` からAPIとWebをビルドし、PostgreSQLとあわせECRに登録した。実digestに基づく本体plan `C353CDBD` は追加22件・変更0件・削除0件。ECRスキャン後に旧planを失効扱いとした。修正後の版を登録し直し、本体planの再作成と承認、ECS起動、実環境受入を行う。 |
-| 2. ownerの確認 | HTTP版の稼働後に実施。 |
-| 3. HTTPS一般公開 | ownerの確認OKの後に開始。 |
+| 1. HTTP版の構成と検査 | ECS Fargate、EFS上のPostgreSQL、非公開S3を選択。HTTPはSession Managerから接続する。TerraformのECR準備planで追加3件・変更0件・削除0件。ローカルのAPI統合テスト5件とPlaywright 1件が成功。本体の参考planは追加22件・変更0件・削除0件。仮のイメージdigestを使った構成確認のため、適用時には実digestと統合済みSHAで再作成する。ownerが承認したplanでECRリポジトリ3件を作成済み。確認用のSSM SecureString 4件も確認済み。mainの固定SHA `2a87ab824a62d07ed9222c176c2b951c425081e9` からAPIとWebをビルドし、PostgreSQLとあわせECRに登録した。実digestに基づく本体plan `C353CDBD` は追加22件・変更0件・削除0件。ECRスキャン後に旧planを失効扱いとした。修正版をECRに登録し、承認を受けてECSにHTTP確認版を配備した。実環境の検証結果は末尾に記録する。 |
+| 2. ownerの確認 | 2026-12-26にブラウザ確認OK。 |
+| 3. HTTPS一般公開 | ドメイン更新・ACM証明書発行・公開名のHTTPS入口を確認。アプリへの接続と外部受入は未完了。 |
 
 ### 第1段階の費用見積もり
 
@@ -97,3 +97,27 @@ Alpine版の初回スキャンで `krb5-libs 1.22.4-r0` に CVE-2026-155441 が�
 - PostgreSQLの起動と排他ロックをUID 70で再確認した。[PR #3](https://github.com/kurosawa-kuro/security-lab/pull/3)の[正式preflight](https://github.com/kurosawa-kuro/security-lab/actions/runs/51929053069)は成功。統合済みの配備対象SHAは `f110708545fbab4dc744232a6625d29e4f9d8cf6`。
 - 3イメージを固定SHAでECRへ登録し、スキャン結果を再確認した。PostgreSQLは重大0件・高3件、Webは重大0件・高0件。APIの重大2件は対象モジュールが実イメージに存在しないことを確認した。高の指摘はHTTPS一般公開前に対象と影響を再評価する。
 - 修正版planの照合IDは `5F40C179`。追加22件、既存変更0件、削除0件、DNS・HTTPS変更0件。旧plan `C353CDBD` は修正前のため失効扱い。修正版planの適用承認後にECSを起動し、HTTPでの稼働を確認する。
+
+### 2026-12-26 HTTP版の配備と確認
+
+- 承認されたplan `5F40C179` を適用し、21リソースを作成した。ECSはDBのヘルスチェック再試行12回を上限超過で拒否した。10回に修正し、差分がタスク定義の追加1件のみとなるplan `8583EF9E` を適用した。合計22件を作成し、既存リソースの変更・削除およびDNS・HTTPSの変更は0件だった。
+- 東京の `default` クラスターにタスク定義 `security-lab-http-preview:1` を配備した。初回タスクは `edc9b1e8d39a495fa1b45d0f5956d541`。初回タスクが停止してから同じ定義で `99eb2f56de6845b1bde91e9a699b0b12` を起動した。
+- 稼働SHAは `f110708545fbab4dc744232a6625d29e4f9d8cf6`。イメージdigestはAPI `sha256:1d159e6a73e1cb017f781c62aca066c8a880ee1c61dc36a26d0778cfed5e6a37`、Web `sha256:662563cd91ff2628408d147ec89994ab15c3f260d00592caadc211603783491d`、PostgreSQL `sha256:0775014ffbe3f14858bc86ba33da6bb7487f1a6132c0cd47dc138c4220412313`。
+- Session Managerの `AWS-StartPortForwardingSession` でWebの3000番をローカル3317番へ転送した。Web画面と `/api/health` はHTTP 200を返し、稼働SHAは配備対象と一致した。企業AのEditorが架空画像を登録し、同社Viewerが一覧・詳細・画像を取得した。企業BのAdminは一覧で非表示、詳細・画像はHTTP 404、未ログインの画像取得はHTTP 401だった。各アカウントでログアウトを確認した。
+- 入れ替え後のタスクでも `/api/health` のSHAが一致し、初回に登録した資料と画像を取得できた。別企業・未ログインでの拒否を再確認し、検証用画像を削除した。入れ替え後のタスクは21:57 JSTに起動し、24時間で停止する設定。
+- HTTP環境のTerraform stateは22件の管理対象を確認し、`infra/ecs-preview/terraform.tfstate` に保存した。このファイルはGitの追跡対象外。
+- ownerは転送が有効な間、同じPCで http://localhost:3317 を開く。ログインにはSSMの `PREVIEW_USERS` に設定した検証用アカウントを使用する。ブラウザでのowner確認後にHTTPS一般公開へ進む。
+
+### 2026-12-26 HTTPS公開前の確認
+
+- Route 53 Domainsでは `tk-k8s.com` の有効期限が2026-11-15、自動更新が無効、状態が `clientHold` だった。公開ホストゾーンに登録されたNSは登録情報と一致し、ゾーン内のレコードはNSとSOAのみ。親の `.com` ネームサーバーと外部リゾルバーはいずれも `NXDOMAIN` を返した。公開と証明書検証には登録の復旧が必要。
+- Route 53 Domainsの標準価格は更新が16 USD、復元が78 USD。更新の実行はownerの承認待ち。AWSの案内では `.com` の期限後更新は失効から44日後まで。この登録では2026-12-29が目安。[.comの更新期限](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/com.html)
+- 第1段階と同じFargate構成を月730時間稼働させる場合、既存の単価と月額費用枠で約5,340円になる。これにはHTTPS入口の費用を含めていない。従量課金のAPI Gateway HTTP APIとCloud Mapの組み合わせを候補とし、ECSを含む総額と稼働条件が月2,000円以内に収まることを確認してから適用する。[ECSの公開入口に関するAWSの方針](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/networking-inbound.html)
+- この確認ではドメイン更新、DNS変更、証明書発行、HTTPSリソースの作成は実施していない。
+
+### 2026-12-26 ドメイン更新とHTTPS入口
+
+- ownerが例外として承認した16 USD（税別）の上限を指定して1年更新した。操作は成功し、有効期限は2027-11-15 JST。外部リゾルバーで `tk-k8s.com` の委任が復旧した。
+- Terraformのplan `4496F672` でACM証明書とDNS検証用CNAMEを、plan `EE79C174` でカスタムドメインとAエイリアスを追加した。既存リソースの変更・削除は0件。ACMは `ISSUED`、API Gatewayのカスタムドメインは `AVAILABLE`。外部DNSと証明書検証を通過したHTTPSリクエストに入口はHTTP 403を返した。アプリへのAPIマッピングと稼働確認は未実施。
+- 月48時間（HTTP確認24時間と公開確認24時間）、既存のEFS・S3・ECR・ログ・転送の費用枠、Cloud Mapと低トラフィックのHTTP APIの費用枠を含めて月約1,200円を見込む。前提は1 USD=160円と10%の予備費で、ドメイン更新は年額を月割り。24時間365日の稼働条件とは別に見積もる。
+- ECR再照会ではPostgreSQLに高3件、APIに重大2件と高6件、Webに重大・高0件。APIの重大2件についてはHTTP配備時に該当モジュールが入っていないことを確認済み。残る指摘への対応としてAPIのAlpine版とPostgreSQLのBusyBox更新版を検証してから、固定SHAで再ビルド・再スキャンする。

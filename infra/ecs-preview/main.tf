@@ -101,7 +101,7 @@ resource "aws_ecs_task_definition" "preview" {
       environment = [{ name = "PGDATA", value = "/var/lib/postgresql/data/pgdata" }]
       secrets     = [{ name = "POSTGRES_PASSWORD", valueFrom = var.secret_parameter_arns.DB_OWNER_PASSWORD }]
       mountPoints = [{ sourceVolume = "postgres", containerPath = "/var/lib/postgresql/data" }]
-      healthCheck = { command = ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"], interval = 5, timeout = 3, retries = 12, startPeriod = 30 }
+      healthCheck = { command = ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"], interval = 5, timeout = 3, retries = 10, startPeriod = 30 }
     },
     {
       name        = "init", image = var.images.api, essential = false

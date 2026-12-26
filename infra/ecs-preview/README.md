@@ -14,8 +14,8 @@
 ```bash
 aws ssm start-session --region ap-northeast-1 \
   --target "ecs:<cluster-name>_<task-id>_<web-runtime-id>" \
-  --document-name AWS-StartPortForwardingSessionToRemoteHost \
-  --parameters '{"host":["127.0.0.1"],"portNumber":["3000"],"localPortNumber":["3317"]}'
+  --document-name AWS-StartPortForwardingSession \
+  --parameters '{"portNumber":["3000"],"localPortNumber":["3317"]}'
 ```
 
 ローカル版と同時に開けるよう確認用のローカルポートは3317を使う。ポート転送が接続中の状態で `curl --fail http://localhost:3317/api/health` を実行し、 `release` とmainの固定SHAを照合する。ownerの確認手順・結果は[ECS一般公開タスク](../../docs/tasks/03_active/既存ドメインを使った資料管理アプリのECS一般公開.md)に記録する。
@@ -23,3 +23,9 @@ aws ssm start-session --region ap-northeast-1 \
 ## 運用上の前提
 
 一時環境用のタスクを同時に起動しない。ECSタスク実行ロールにはイメージ・ログ・起動時のSSM読み取り、タスクロールには単一バケット、EFSへの接続、ECS Execの通信を割り当てる。前の版へ戻すときは、前回のタスク定義リビジョンとイメージdigestを指定する。DBスキーマ変更後は先に互換性と復旧手順を確認する。
+
+## 公開ドメインと証明書
+
+`https-dns/` は公開名 `security-lab.tk-k8s.com` のDNS検証、ACM証明書、API Gatewayのリージョンカスタムドメイン、Route 53のAエイリアスを管理する。登録の更新はRoute 53 Domainsで別途確認する。ACMの検証レコードは自動更新に使うため保持する。
+
+HTTP環境とは別に `terraform -chdir=https-dns init` を実行し、`terraform -chdir=https-dns plan` で公開名と証明書検証用レコードだけが対象であることを確認する。stateは `https-dns/terraform.tfstate` に保管し、Gitでは追跡しない。API Gatewayのマッピングを作成して、ECSまでのHTTP動作を確認した時点でアプリの公開を判定する。
