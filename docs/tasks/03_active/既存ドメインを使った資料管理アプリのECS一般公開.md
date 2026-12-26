@@ -90,3 +90,10 @@ security-labには専用の統合ツールや既存の番号付きphase文書が
 ECRが報告した CVE-2026-151128 と CVE-2026-151129 を調べた。APIイメージには対象の Perl Module::Load が含まれず、PostgreSQLイメージには含まれていた。初回配備のDBイメージをAlpine版へ変更し、EFSの実行UID・GIDを対応させる。修正済みイメージの起動と再スキャンを確認してから、実digestで配備計画を作り直す。[Debianの勧告](https://security-tracker.debian.org/tracker/CVE-2026-151129)
 
 Alpine版の初回スキャンで `krb5-libs 1.22.4-r0` に CVE-2026-155441 が報告された。Dockerfileで修正版の `1.22.5-r0` 以上を要求し、DBの起動・排他ロック・ECR再スキャンを確認する。[Alpineの修正情報](https://osv.dev/vulnerability/ALPINE-CVE-2026-155441)
+
+
+### 修正版の配備証跡
+
+- PostgreSQLの起動と排他ロックをUID 70で再確認した。[PR #3](https://github.com/kurosawa-kuro/security-lab/pull/3)の[正式preflight](https://github.com/kurosawa-kuro/security-lab/actions/runs/51929053069)は成功。統合済みの配備対象SHAは `f110708545fbab4dc744232a6625d29e4f9d8cf6`。
+- 3イメージを固定SHAでECRへ登録し、スキャン結果を再確認した。PostgreSQLは重大0件・高3件、Webは重大0件・高0件。APIの重大2件は対象モジュールが実イメージに存在しないことを確認した。高の指摘はHTTPS一般公開前に対象と影響を再評価する。
+- 修正版planの照合IDは `5F40C179`。追加22件、既存変更0件、削除0件、DNS・HTTPS変更0件。旧plan `C353CDBD` は修正前のため失効扱い。修正版planの適用承認後にECSを起動し、HTTPでの稼働を確認する。
