@@ -64,7 +64,7 @@ Terraformの構成、対応バージョン、stateの保管先とアクセス権
 
 | 段階 | 状態と残件 |
 | --- | --- |
-| 1. HTTP版の構成と検査 | ECS Fargate、EFS上のPostgreSQL、非公開S3を選択。HTTPはSession Managerから接続する。TerraformのECR準備planで追加3件・変更0件・削除0件。ローカルのAPI統合テスト5件とPlaywright 1件が成功。本体の参考planは追加22件・変更0件・削除0件。仮のイメージdigestを使った構成確認のため、適用時には実digestと統合済みSHAで再作成する。ownerが承認したplanでECRリポジトリ3件を作成済み。確認用のSSM SecureString 4件も確認済み。mainの固定SHA `2a87ab824a62d07ed9222c176c2b951c425081e9` からAPIとWebをビルドし、PostgreSQLとあわせECRに登録した。実digestに基づく本体plan `C353CDBD` は追加22件・変更0件・削除0件。適用承認、ECS起動、実環境受入が残る。 |
+| 1. HTTP版の構成と検査 | ECS Fargate、EFS上のPostgreSQL、非公開S3を選択。HTTPはSession Managerから接続する。TerraformのECR準備planで追加3件・変更0件・削除0件。ローカルのAPI統合テスト5件とPlaywright 1件が成功。本体の参考planは追加22件・変更0件・削除0件。仮のイメージdigestを使った構成確認のため、適用時には実digestと統合済みSHAで再作成する。ownerが承認したplanでECRリポジトリ3件を作成済み。確認用のSSM SecureString 4件も確認済み。mainの固定SHA `2a87ab824a62d07ed9222c176c2b951c425081e9` からAPIとWebをビルドし、PostgreSQLとあわせECRに登録した。実digestに基づく本体plan `C353CDBD` は追加22件・変更0件・削除0件。ECRスキャン後に旧planを失効扱いとした。修正後の版を登録し直し、本体planの再作成と承認、ECS起動、実環境受入を行う。 |
 | 2. ownerの確認 | HTTP版の稼働後に実施。 |
 | 3. HTTPS一般公開 | ownerの確認OKの後に開始。 |
 
@@ -86,3 +86,5 @@ FargateとEFSはAWS Pricing API、ドメイン更新はRoute 53 Domainsの価格
 my-apps-code-reviewの観点で、ECSの起動順、DBマイグレーション、永続化、アプリと起動用の権限分離、GitHub Actions、元タスクとの対応を照合した。PostgreSQLが同じEFS領域を複数のタスクから同時に開くと破損し得るため、DB起動時に共有領域の排他ロックを取得するよう修正した。Terraformの検証済み。EFS上での実動作は初回配備時に確認する。既存ローカル版とのポート競合を避けるためHTTP確認用は3317とし、AWSのECS向け手順に合わせてSession Managerの転送先を指定する。
 
 security-labには専用の統合ツールや既存の番号付きphase文書がなかったため、本タスクの段階順を使い、GitHub Actionsに正式preflightを追加する。配備手順と記録項目は[ECSのHTTP動作確認環境](../../../infra/ecs-preview/README.md)にまとめた。
+
+ECRが報告した CVE-2026-151128 と CVE-2026-151129 を調べた。APIイメージには対象の Perl Module::Load が含まれず、PostgreSQLイメージには含まれていた。初回配備のDBイメージをAlpine版へ変更し、EFSの実行UID・GIDを対応させる。修正済みイメージの起動と再スキャンを確認してから、実digestで配備計画を作り直す。[Debianの勧告](https://security-tracker.debian.org/tracker/CVE-2026-151129)

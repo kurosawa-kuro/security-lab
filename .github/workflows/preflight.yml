@@ -56,3 +56,7 @@ jobs:
           npx playwright test
       - name: Cloud web image build
         run: docker build --build-arg API_INTERNAL_ORIGIN=http://127.0.0.1:8000 src/web
+      - name: Cloud PostgreSQL image smoke check
+        run: |
+          docker build -t security-lab-preview-db infra/ecs-preview/postgres
+          docker run --rm --entrypoint sh security-lab-preview-db -ec 'test "$(id -u postgres)" = 70; test "$(id -g postgres)" = 70; flock --version'
