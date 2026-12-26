@@ -60,7 +60,7 @@ Terraformの構成、対応バージョン、stateの保管先とアクセス権
 
 | 段階 | 状態と残件 |
 | --- | --- |
-| 1. HTTP版の構成と検査 | ECS Fargate、EFS上のPostgreSQL、非公開S3を選択。HTTPはSession Managerから接続する。TerraformのECR準備planで追加3件・変更0件・削除0件。ECR適用、固定SHAのイメージ登録、本体planと適用、ECS起動と実環境受入が残る。 |
+| 1. HTTP版の構成と検査 | ECS Fargate、EFS上のPostgreSQL、非公開S3を選択。HTTPはSession Managerから接続する。TerraformのECR準備planで追加3件・変更0件・削除0件。ローカルのAPI統合テスト5件とPlaywright 1件が成功。本体の参考planは追加22件・変更0件・削除0件。仮のイメージdigestを使った構成確認のため、適用時には実digestと統合済みSHAで再作成する。ECR適用、固定SHAのイメージ登録、本体planと適用、ECS起動と実環境受入が残る。 |
 | 2. ownerの確認 | HTTP版の稼働後に実施。 |
 | 3. HTTPS一般公開 | ownerの確認OKの後に開始。 |
 
