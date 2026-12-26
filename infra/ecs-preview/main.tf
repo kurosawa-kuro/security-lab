@@ -113,7 +113,7 @@ resource "aws_ecs_task_definition" "preview" {
     {
       name = "api", image = var.images.api, essential = true
       environment = concat(local.database_environment, [
-        { name = "PUBLIC_ORIGIN", value = "http://localhost:3300" },
+        { name = "PUBLIC_ORIGIN", value = "http://localhost:3317" },
         { name = "RELEASE_SHA", value = var.release_sha }
       ])
       secrets          = [local.secret_refs.APP_DB_PASSWORD, local.secret_refs.AUTH_DB_PASSWORD]
