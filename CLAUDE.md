@@ -29,7 +29,7 @@ Makefileはひな形。検証時は対象機能の実装とテストの入口を
 
 - ソースは `src/` 配下に置く。
 - 非機密の設定は `env/config.yaml`、ローカル秘密情報は `env/secret.yaml`、チーム共有・本番クレデンシャルは Doppler (`doppler.yaml`) で管理する。
-- アプリの画面とAPIはローカル開発後にECSへ移す計画。GKEへの移行対象は画像解析バッチで、AWS設定の監査・管理は別のKubernetes実習で扱う。
+- アプリの画面とAPIはローカル開発後にECSへ移す計画。画像解析は専用のECSタスクで実行し、AWS構成はTerraformで管理する。
 - パス別ルールは `.claude/rules/` 配下に置く。
 - 一回性の作業計画は `docs/tasks/`、繰り返し使う作業手順は `.claude/skills/` に置く。
 

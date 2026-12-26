@@ -8,7 +8,7 @@
 
 ## 目的
 
-security-labの課題ブランチを検査してリモートmainへ統合し、main到達済みの固定SHAを指定して公開できる環境を用意する。現在はローカルmainに初期実装があり、Gitリモートは [kurosawa-kuro/security-lab](https://github.com/kurosawa-kuro/security-lab)。Publish直後のリモートmainは `596c78a98d1b1063a75f15e2f93f0daa3b7d43f0` で、初期実装 `2a435c4` を含むことを確認済み。公開先はAWSを想定する。AWS接続に使うローカル設定の参照先はowner指定の `~/.ssh/secrets.env`。採用する統合ツールとAWS上の配備構成は未確定。
+security-labの課題ブランチを検査してリモートmainへ統合し、main到達済みの固定SHAを指定して公開できる環境を用意する。現在はローカルmainに初期実装があり、Gitリモートは [kurosawa-kuro/security-lab](https://github.com/kurosawa-kuro/security-lab)。Publish直後のリモートmainは `596c78a98d1b1063a75f15e2f93f0daa3b7d43f0` で、初期実装 `2a435c4` を含むことを確認済み。公開先はAWSを想定する。AWS接続に使うローカル設定の参照先はowner指定の `~/.ssh/secrets.env`。AWS構成のIaCはowner指定のTerraformを使用する。採用する統合ツールとAWS上の具体的な配備構成は未確定。
 
 ## 作業項目
 
